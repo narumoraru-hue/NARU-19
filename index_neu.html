@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NARU — Sub-Bass Lab &amp; Ein Zug für Rot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060b;
+      --surface: rgba(14, 17, 29, 0.84);
+      --border: rgba(255, 255, 255, 0.12);
+      --violet: #7c5cff;
+      --cyan: #00e5ff;
+      --red: #ff2a4b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: #f4f6fb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 46% at 14% 10%, rgba(124, 92, 255, 0.24), transparent 62%),
+        radial-gradient(ellipse 56% 42% at 88% 28%, rgba(0, 229, 255, 0.15), transparent 60%),
+        radial-gradient(ellipse 64% 48% at 50% 96%, rgba(255, 42, 75, 0.14), transparent 65%),
+        var(--bg);
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    input[type="range"].naru-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].naru-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].naru-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+      cursor: pointer;
+    }
+
+    .sub-stage-wrap {
+      perspective: 960px;
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+
+    .sub-3d-cabinet {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 1 / 0.88;
+      max-height: 340px;
+      transform-style: preserve-3d;
+      transform: rotateX(24deg);
+      transition: transform 70ms linear;
+      will-change: transform;
+    }
+
+    .sub-basket {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 42%, #29324a 0%, #101522 60%, #06080f 100%);
+      border: 8px solid #3d475e;
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.9),
+        inset 0 2px 8px rgba(255, 255, 255, 0.28),
+        inset 0 -12px 24px rgba(0, 0, 0, 0.92),
+        0 0 38px rgba(255, 42, 75, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sub-surround {
+      position: relative;
+      width: 87%;
+      height: 87%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 50%, transparent 64%, #232a3c 71%, #49546e 80%, #161b29 92%, #080b12 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .sub-cone {
+      position: relative;
+      width: 78%;
+      height: 78%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 34%, #38435e 0%, #181f30 48%, #0c101a 78%, #05070d 100%);
+      border: 2px solid rgba(255, 75, 105, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .naru-dustcap {
+      width: 44%;
+      height: 44%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 38% 28%, #4d1627 0%, #1d0c14 58%, #090407 100%);
+      border: 2px solid rgba(255, 51, 85, 0.75);
+      box-shadow: 0 0 28px rgba(255, 42, 75, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .naru-engraved-text {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      font-size: clamp(1.05rem, 3.6vw, 1.7rem);
+      color: #ff3355;
+      transform: translateX(0.11em);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Hero -->
+    <header class="glass rounded-3xl px-6 py-10 text-center sm:px-10">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        NARU Studio
+      </div>
+      <h1 class="font-display text-5xl font-bold tracking-[0.18em] text-white sm:text-7xl">NARU</h1>
+      <p class="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
+        Tobias Moraru — Sub-Bass-Test (20–150 Hz) &amp; eigener Track „Ein Zug für Rot“.
+      </p>
+    </header>
+
+    <!-- 1. Sub-Bass-Test (komplett eigenstaendig) -->
+    <section id="bass-section" class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="bass-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Web Audio Generator</p>
+          <h2 id="bass-heading" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Sub-Bass-Test (20–150 Hz)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="dbBadge" class="rounded-full border border-white/15 bg-black/50 px-3 py-1.5 font-display text-xs font-bold text-violet-300">-∞ dB</span>
+          <span id="bassStatus" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-semibold text-slate-300">
+            <span id="bassDot" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
+            <span id="bassLabel">Bereit</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-4">
+        <div class="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <span>Dual-Layer Scope</span>
+          <span id="scopeFreq" class="font-display text-cyan-300">45 Hz</span>
+        </div>
+        <canvas id="scopeCanvas" class="block h-28 w-full rounded-xl border border-white/10 bg-[#04060c]"></canvas>
+      </div>
+
+      <div class="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-5">
+        <div class="sub-stage-wrap">
+          <div id="subCabinet" class="sub-3d-cabinet">
+            <div class="sub-basket">
+              <div id="subSurround" class="sub-surround">
+                <div id="subCone" class="sub-cone">
+                  <div id="subDustcap" class="naru-dustcap">
+                    <span class="naru-engraved-text">NARU</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-white/10 bg-black/35 p-4">
+          <div class="mb-2 flex items-baseline justify-between">
+            <label for="freqSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Frequenz</label>
+            <span class="font-display text-xl font-bold text-white"><span id="freqVal">45</span> <span class="text-sm text-cyan-300">Hz</span></span>
+          </div>
+          <input id="freqSlider" class="naru-slider" type="range" min="20" max="150" step="1" value="45" />
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-black/35 p-4">
+          <div class="mb-2 flex items-baseline justify-between">
+            <label for="gainSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Pegel</label>
+            <span class="font-display text-xl font-bold text-white"><span id="gainVal">45</span> <span class="text-sm text-violet-300">%</span></span>
+          </div>
+          <input id="gainSlider" class="naru-slider" type="range" min="1" max="100" step="1" value="45" />
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <button id="bassStartBtn" type="button" class="rounded-2xl bg-gradient-to-r from-[#7c5cff] to-[#00e5ff] px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-slate-950 transition hover:brightness-110 active:scale-[0.98]">
+          Bass starten
+        </button>
+        <button id="bassSweepBtn" type="button" class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:bg-white/15 active:scale-[0.98]">
+          Sweep 20–150 Hz
+        </button>
+        <button id="bassStopBtn" type="button" class="rounded-2xl border border-rose-400/50 bg-rose-500/15 px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-rose-200 transition hover:bg-rose-500/25 active:scale-[0.98]">
+          Stopp
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Extra Box: Ein Zug für Rot (versucht automatisch passende Dateinamen) -->
+    <section id="rot-box" class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="rot-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-rose-400">Eigener Song</p>
+          <h2 id="rot-heading" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Ein Zug für Rot</h2>
+        </div>
+        <span id="songStateBadge" class="rounded-full border border-rose-400/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200">
+          Bereit
+        </span>
+      </div>
+
+      <div class="mt-5 rounded-2xl border border-white/15 bg-black/50 p-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="rotPlayBtn"
+            type="button"
+            class="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#ff2a4b] to-[#7c5cff] px-6 py-4 font-display text-base font-bold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110 active:scale-[0.98]"
+          >
+            <span id="rotIcon" aria-hidden="true">▶</span>
+            <span id="rotText">Play · Ein Zug für Rot</span>
+          </button>
+
+          <button
+            id="rotStopBtn"
+            type="button"
+            class="rounded-2xl border border-white/20 bg-white/10 px-4 py-4 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:bg-white/15 active:scale-[0.98]"
+          >
+            Stopp
+          </button>
+        </div>
+
+        <p id="rotInfo" class="mt-3 text-xs text-slate-300">
+          Sucht automatisch nach <code class="text-white">ein-zug-fuer-rot.mp3</code> oder <code class="text-white">Ein Zug für rot.mp3</code> im selben Ordner.
+        </p>
+
+        <audio id="rotAudio" controls preload="metadata" class="mt-3 w-full accent-[#ff2a4b]"></audio>
+      </div>
+    </section>
+
+    <!-- Kontakt & Socials -->
+    <section class="glass rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Direktkontakt</span>
+          <a href="mailto:narumoraru@gmail.com" class="font-display text-lg font-bold text-white hover:text-cyan-300">
+            narumoraru@gmail.com
+          </a>
+        </div>
+        <button id="copyMailBtn" type="button" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15">
+          E-Mail kopieren
+        </button>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <a href="https://www.instagram.com/tobias643138?jplx=MTA2ejdoMWtwenhibQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-white/10 bg-black/35 p-4 text-sm font-semibold text-white hover:border-violet-400/60">
+          Instagram · @tobias643138 ↗
+        </a>
+        <a href="https://www.tiktok.com/@naru_53?_r=1&_t=ZG-9CONEtYaQlt" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-white/10 bg-black/35 p-4 text-sm font-semibold text-white hover:border-cyan-400/60">
+          TikTok · @naru_53 ↗
+        </a>
+        <a href="https://youtube.com/@naru-s8t?si=cb5MgDm48RByEhix" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-white/10 bg-black/35 p-4 text-sm font-semibold text-white hover:border-rose-400/60">
+          YouTube · @naru-s8t ↗
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-emerald-400 px-5 py-2.5 text-sm font-bold text-slate-950 opacity-0 transition duration-200">
+    Kopiert!
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MAIL = "narumoraru@gmail.com";
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("translate-y-4", "opacity-0");
+        toast.classList.add("translate-y-0", "opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("translate-y-0", "opacity-100");
+          toast.classList.add("translate-y-4", "opacity-0");
+        }, 1800);
+      }
+
+      // ---------------- 1. SUB-BASS-TEST (Web Audio API) ----------------
+      const freqSlider = document.getElementById("freqSlider");
+      const gainSlider = document.getElementById("gainSlider");
+      const freqVal = document.getElementById("freqVal");
+      const gainVal = document.getElementById("gainVal");
+      const scopeFreq = document.getElementById("scopeFreq");
+      const dbBadge = document.getElementById("dbBadge");
+      const bassDot = document.getElementById("bassDot");
+      const bassLabel = document.getElementById("bassLabel");
+      const bassStartBtn = document.getElementById("bassStartBtn");
+      const bassSweepBtn = document.getElementById("bassSweepBtn");
+      const bassStopBtn = document.getElementById("bassStopBtn");
+
+      const scopeCanvas = document.getElementById("scopeCanvas");
+      const scopeCtx = scopeCanvas ? scopeCanvas.getContext("2d") : null;
+      const subCabinet = document.getElementById("subCabinet");
+      const subSurround = document.getElementById("subSurround");
+      const subCone = document.getElementById("subCone");
+      const subDustcap = document.getElementById("subDustcap");
+
+      let audioCtx = null;
+      let osc = null;
+      let filter = null;
+      let compressor = null;
+      let gainNode = null;
+      let analyser = null;
+      let timeData = null;
+      let freqData = null;
+
+      let bassPlaying = false;
+      let bassSweeping = false;
+      let sweepStart = 0;
+      let phase = 0;
+      let lastTime = performance.now();
+
+      function setBassStatus(mode, text) {
+        bassLabel.textContent = text;
+        bassDot.className = "h-2.5 w-2.5 rounded-full";
+        if (mode === "active") bassDot.classList.add("bg-cyan-400");
+        else if (mode === "sweep") bassDot.classList.add("bg-violet-400");
+        else if (mode === "stop") bassDot.classList.add("bg-rose-400");
+        else bassDot.classList.add("bg-slate-500");
+      }
+
+      function getGain() {
+        const pct = Math.max(1, Math.min(100, Number(gainSlider.value) || 45));
+        return (pct / 100) * 0.6;
+      }
+
+      function setFreqUI(hz) {
+        const c = Math.max(20, Math.min(150, Math.round(hz)));
+        freqSlider.value = String(c);
+        freqVal.textContent = String(c);
+        scopeFreq.textContent = `${c} Hz`;
+      }
+
+      async function initBassAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          filter = audioCtx.createBiquadFilter();
+          compressor = audioCtx.createDynamicsCompressor();
+          gainNode = audioCtx.createGain();
+          analyser = audioCtx.createAnalyser();
+
+          filter.type = "lowpass";
+          filter.frequency.value = 160;
+          compressor.threshold.value = -12;
+          compressor.ratio.value = 4;
+          gainNode.gain.value = 0.0001;
+          analyser.fftSize = 1024;
+          timeData = new Uint8Array(analyser.fftSize);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+
+          filter.connect(compressor);
+          compressor.connect(gainNode);
+          gainNode.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          try { await audioCtx.resume(); } catch (_) {}
+        }
+        return audioCtx.state === "running";
+      }
+
+      function stopOsc() {
+        if (osc) {
+          try { osc.stop(); } catch (_) {}
+          try { osc.disconnect(); } catch (_) {}
+          osc = null;
+        }
+      }
+
+      async function startBass(hz, mode) {
+        setFreqUI(hz);
+        bassPlaying = true;
+        const ok = await initBassAudio();
+        if (ok && audioCtx && filter && gainNode) {
+          stopOsc();
+          const now = audioCtx.currentTime;
+          osc = audioCtx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(Number(freqSlider.value), now);
+          filter.frequency.setTargetAtTime(Math.min(360, Math.max(120, Number(freqSlider.value) * 2.4)), now, 0.02);
+          gainNode.gain.cancelScheduledValues(now);
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.linearRampToValueAtTime(getGain(), now + 0.04);
+          osc.connect(filter);
+          osc.start(now);
+        }
+        setBassStatus(mode, `${mode === "sweep" ? "Sweep" : "Aktiv"} · ${freqSlider.value} Hz`);
+      }
+
+      function stopBass() {
+        bassPlaying = false;
+        bassSweeping = false;
+        if (audioCtx && gainNode) {
+          const now = audioCtx.currentTime;
+          gainNode.gain.cancelScheduledValues(now);
+          gainNode.gain.setTargetAtTime(0.0001, now, 0.02);
+        }
+        setTimeout(stopOsc, 70);
+        dbBadge.textContent = "-∞ dB";
+        setBassStatus("stop", "Gestoppt");
+      }
+
+      bassStartBtn.addEventListener("click", () => {
+        bassSweeping = false;
+        startBass(Number(freqSlider.value), "active");
+      });
+
+      bassSweepBtn.addEventListener("click", () => {
+        if (bassSweeping) { stopBass(); return; }
+        bassSweeping = true;
+        sweepStart = performance.now();
+        startBass(20, "sweep");
+      });
+
+      bassStopBtn.addEventListener("click", stopBass);
+
+      freqSlider.addEventListener("input", () => {
+        const hz = Number(freqSlider.value) || 45;
+        setFreqUI(hz);
+        if (audioCtx && osc && filter && bassPlaying) {
+          const now = audioCtx.currentTime;
+          osc.frequency.setTargetAtTime(hz, now, 0.02);
+          filter.frequency.setTargetAtTime(Math.min(360, Math.max(120, hz * 2.4)), now, 0.02);
+        }
+      });
+
+      gainSlider.addEventListener("input", () => {
+        gainVal.textContent = String(gainSlider.value);
+        if (audioCtx && gainNode && bassPlaying) {
+          gainNode.gain.setTargetAtTime(getGain(), audioCtx.currentTime, 0.02);
+        }
+      });
+
+      function resizeCanvas() {
+        if (!scopeCanvas || !scopeCtx) return;
+        const rect = scopeCanvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        scopeCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        scopeCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderFrame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (bassSweeping) {
+          const p = ((now - sweepStart) % 8000) / 8000;
+          const hz = 20 + p * 130;
+          setFreqUI(hz);
+          if (audioCtx && osc && filter && bassPlaying) {
+            const t = audioCtx.currentTime;
+            osc.frequency.setTargetAtTime(hz, t, 0.02);
+            filter.frequency.setTargetAtTime(Math.min(360, Math.max(120, hz * 2.4)), t, 0.02);
+          }
+          setBassStatus("sweep", `Sweep · ${Math.round(hz)} Hz`);
+        }
+
+        const hz = Number(freqSlider.value) || 45;
+        const gainNorm = (Number(gainSlider.value) || 45) / 100;
+        const cadence = 1.6 + ((hz - 20) / 130) * 6.4;
+        phase += Math.PI * 2 * cadence * dt;
+
+        const wave = Math.sin(phase);
+        const throwRatio = bassPlaying ? (0.48 + gainNorm * 0.52) : 0.22;
+        if (subCabinet) subCabinet.style.transform = `rotateX(${(24 - wave * 2.4 * throwRatio).toFixed(2)}deg)`;
+        if (subSurround) subSurround.style.transform = `translateY(${(wave * 15 * throwRatio).toFixed(1)}px)`;
+        if (subCone) subCone.style.transform = `translateY(${(wave * 36 * throwRatio).toFixed(1)}px) scaleY(${(1 - wave * 0.095 * throwRatio).toFixed(3)})`;
+        if (subDustcap) subDustcap.style.boxShadow = `0 0 ${Math.round(22 + Math.abs(wave) * 28)}px rgba(255, 42, 75, ${bassPlaying ? 0.85 : 0.35})`;
+
+        if (scopeCanvas && scopeCtx) {
+          const w = scopeCanvas.clientWidth || 600;
+          const h = scopeCanvas.clientHeight || 112;
+          const mid = h / 2;
+          scopeCtx.clearRect(0, 0, w, h);
+          scopeCtx.strokeStyle = "rgba(0, 229, 255, 0.25)";
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(0, mid);
+          scopeCtx.lineTo(w, mid);
+          scopeCtx.stroke();
+
+          const live = bassPlaying && analyser && timeData && audioCtx && audioCtx.state === "running";
+          if (live) analyser.getByteTimeDomainData(timeData);
+
+          scopeCtx.strokeStyle = bassPlaying ? "#00e5ff" : "rgba(0, 229, 255, 0.5)";
+          scopeCtx.lineWidth = bassPlaying ? 2.6 : 1.6;
+          scopeCtx.beginPath();
+          for (let x = 0; x <= w; x += 2) {
+            let y = mid;
+            if (live) {
+              const i = Math.min(timeData.length - 1, Math.floor((x / w) * timeData.length));
+              y = mid + ((timeData[i] - 128) / 128) * h * 0.38;
+            } else {
+              y = mid + Math.sin((x / w) * Math.PI * 2 * (1.5 + ((hz - 20) / 130) * 4.5) + phase) * (bassPlaying ? h * 0.32 : h * 0.1);
+            }
+            if (x === 0) scopeCtx.moveTo(x, y);
+            else scopeCtx.lineTo(x, y);
+          }
+          scopeCtx.stroke();
+
+          if (live) {
+            let sum = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              const v = (timeData[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / timeData.length);
+            dbBadge.textContent = rms > 0.001 ? `${Math.max(-60, Math.round(20 * Math.log10(rms)))} dB` : "-∞ dB";
+          } else if (bassPlaying) {
+            dbBadge.textContent = `${Math.round(-24 + gainNorm * 18)} dB`;
+          } else {
+            dbBadge.textContent = "-∞ dB";
+          }
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // ---------------- 2. EXTRA SONG-BOX: EIN ZUG FÜR ROT ----------------
+      const rotAudio = document.getElementById("rotAudio");
+      const rotPlayBtn = document.getElementById("rotPlayBtn");
+      const rotStopBtn = document.getElementById("rotStopBtn");
+      const rotIcon = document.getElementById("rotIcon");
+      const rotText = document.getElementById("rotText");
+      const rotInfo = document.getElementById("rotInfo");
+      const songStateBadge = document.getElementById("songStateBadge");
+
+      const CANDIDATES = [
+        "./ein-zug-fuer-rot.mp3",
+        "./Ein Zug für rot.mp3",
+        "./Ein Zug für Rot.mp3",
+        "../ein-zug-fuer-rot.mp3",
+        "../Ein Zug für rot.mp3"
+      ];
+      let candidateIndex = 0;
+
+      function setSongSrc(idx) {
+        rotAudio.src = CANDIDATES[idx];
+        rotAudio.load();
+      }
+      setSongSrc(0);
+
+      function updateSongBtn() {
+        const playing = !rotAudio.paused && !rotAudio.ended;
+        rotIcon.textContent = playing ? "⏸" : "▶";
+        rotText.textContent = playing ? "Pause · Ein Zug für Rot" : "Play · Ein Zug für Rot";
+        songStateBadge.textContent = playing ? "Läuft" : "Bereit";
+      }
+
+      rotPlayBtn.addEventListener("click", async () => {
+        if (!rotAudio.paused) {
+          rotAudio.pause();
+          updateSongBtn();
+          return;
+        }
+        try {
+          await rotAudio.play();
+          updateSongBtn();
+          rotInfo.textContent = `Läuft: ${rotAudio.currentSrc}`;
+        } catch (_) {
+          if (candidateIndex + 1 < CANDIDATES.length) {
+            candidateIndex += 1;
+            setSongSrc(candidateIndex);
+            try {
+              await rotAudio.play();
+              updateSongBtn();
+              rotInfo.textContent = `Gefunden: ${CANDIDATES[candidateIndex]}`;
+              return;
+            } catch (_) {}
+          }
+          updateSongBtn();
+          rotInfo.textContent = "MP3 nicht gefunden — lade ein-zug-fuer-rot.mp3 in denselben Ordner wie index.html.";
+          showToast("MP3 fehlt");
+        }
+      });
+
+      rotStopBtn.addEventListener("click", () => {
+        rotAudio.pause();
+        rotAudio.currentTime = 0;
+        updateSongBtn();
+      });
+
+      rotAudio.addEventListener("play", updateSongBtn);
+      rotAudio.addEventListener("pause", updateSongBtn);
+      rotAudio.addEventListener("ended", updateSongBtn);
+
+      document.getElementById("copyMailBtn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = MAIL;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("E-Mail kopiert!"); }
+        catch (_) { showToast(MAIL); }
+        finally { document.body.removeChild(ta); }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
